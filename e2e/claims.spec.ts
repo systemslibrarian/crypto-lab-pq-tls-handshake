@@ -142,3 +142,31 @@ test('a clock that cannot resolve the benchmark gives no percentage comparison',
   await expect(compute.locator('em')).toHaveText('below timer resolution hybrid vs below timer resolution classical');
   await expect(page.locator('.metric').filter({ hasText: 'Total hello bytes' }).locator('strong')).toHaveText(/^[+]\d+%$/);
 });
+
+test('the teaching fixture and reset preserve the scope and keyboard position', async ({ page }) => {
+  await page.goto('.');
+  await expect(page.locator('body')).toContainText('signature_algorithms for certificate authentication');
+  await expect(page.locator('body')).toContainText('pre_shared_key for a PSK exchange');
+  await expect(page.locator('body')).toContainText('1460-byte TCP payload budget');
+  const step = page.locator('#stepBtn');
+  const salt = page.locator('.hkdf-stage').first().locator('code');
+  const beforeSalt = await salt.textContent();
+  const beforeSecret = await page.locator('.capsule-hybrid .capsule-hex').textContent();
+
+  await step.press('Enter');
+  await expect(step).toBeFocused();
+  const mlkem = page.getByRole('button', { name: /ML-KEM split/ });
+  await mlkem.press('Enter');
+  await expect(mlkem).toBeFocused();
+  await expect(page.locator('.wire-caption')).toContainText('1184 bytes');
+  await step.press('Enter');
+  await expect(page.locator('.secret-eq')).toContainText('match');
+
+  const reset = page.locator('#resetBtn');
+  await reset.press('Enter');
+  await expect(page.locator('.step-title')).toContainText('Step 1 of 3');
+  await expect(page.locator('.secret-eq')).toHaveCount(0);
+  await expect(page.locator('.capsule-hybrid .capsule-hex')).not.toHaveText(beforeSecret!);
+  await expect(salt).toHaveText(beforeSalt!);
+  await expect(reset).toBeFocused();
+});

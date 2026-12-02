@@ -112,10 +112,8 @@ function secretCapsule(
 }
 
 async function regenerateSimulation(): Promise<void> {
-  state.result = await runFullHandshake();
-  state.classical = await runClassicalHandshake();
-  state.compute = benchmarkKeyExchange();
-  state.phaseStep = 1;
+  const [result, classical] = await Promise.all([runFullHandshake(), runClassicalHandshake()]);
+  Object.assign(state, { result, classical, compute: benchmarkKeyExchange(), phaseStep: 1 });
 }
 
 /** Locate a byte sub-sequence (the key share) inside the real serialized message. */
@@ -237,7 +235,7 @@ function createWireBytesBlock(result: HandshakeResult): string {
   return `
     ${chips}
     <p class="wire-caption">${captions[state.selectedInspector]} · ClientHello total ${raw.length} bytes</p>
-    <pre class="wire-block" role="region" tabindex="0" aria-label="Real ClientHello wire bytes, hex dump with byte offsets">${head}${elision}${tail}</pre>
+    <pre class="wire-block" role="region" tabindex="0" aria-label="Teaching ClientHello fixture, hex dump with byte offsets">${head}${elision}${tail}</pre>
   `;
 }
 
@@ -256,8 +254,8 @@ function stepNarrative(result: HandshakeResult): string {
   }
   if (state.phaseStep === 2) {
     return `
-      <p class="step-title">Step 2 of 3: the client sends its ClientHello over the wire</p>
-      <p class="step-caption">The combined key share travels inside one <em>${term('named group', 'a code that names which key-exchange algorithm both sides will use; here 0x11EC = X25519MLKEM768')}</em>, 0x11EC. The <em>Wire Format Inspector</em> below jumped to those exact bytes — that yellow 0x11EC is the whole handshake declaring "let's go hybrid".</p>
+      <p class="step-title">Step 2 of 3: the client builds its simulated ClientHello</p>
+      <p class="step-caption">The combined key share travels inside one <em>${term('named group', 'a code that names which key-exchange algorithm both sides will use; here 0x11EC = X25519MLKEM768')}</em>, 0x11EC. The <em>Wire Format Inspector</em> below jumped to those exact bytes — the highlighted 0x11EC is the hybrid group offered in this key share.</p>
       <ul class="facts">
         <li>Named group: X25519MLKEM768 (0x11EC) — highlighted in the inspector</li>
         <li>Hybrid ClientHello: ${result.clientHello.rawBytes.length} bytes</li>
@@ -269,7 +267,7 @@ function stepNarrative(result: HandshakeResult): string {
   const serverPrev = preview(result.serverHybridShared, 6, 6);
   return `
     <p class="step-title">Step 3 of 3: both sides independently reach the <em>same</em> 64-byte secret</p>
-    <p class="step-caption">The server encapsulates to the client's ML-KEM key and runs X25519; the client decapsulates and runs X25519. Neither ever sent the secret — they each computed it. If even one primitive holds, an eavesdropper cannot.</p>
+    <p class="step-caption">The server encapsulates to the client's ML-KEM key and runs X25519; the client decapsulates and runs X25519. Neither ever sent the secret — they each computed it. A correctly combined and integrated hybrid exchange aims to keep this secret confidential while one component remains secure.</p>
     <div class="secret-match">
       <div class="secret-side"><span class="secret-who">Client derives</span><code>${clientPrev}</code></div>
       <!-- No aria-label: on a role-less <div> it is PROHIBITED and discarded,
@@ -342,21 +340,19 @@ function buildHybridSecretExhibit(result: HandshakeResult): string {
         <div class="capsule capsule-traffic"><span class="capsule-title">${term('server traffic secret', 'the matching key material the server side encrypts with')}</span><code class="capsule-hex">${sHex}</code></div>
       </div>
     </div>
-    <p class="metric-note">Every hex value above is the real secret derived in your browser this run — reload or press Reset and they all change together. The X25519 and ML-KEM halves are shown previewed (first and last bytes) so the concatenation is legible.</p>
+    <p class="metric-note">Every hex value above is derived in your browser. Reset generates fresh key shares, a new transcript and new handshake and traffic secret previews. The no-PSK Early Secret and its derived salt are fixed for this hash. The X25519 and ML-KEM halves are shown previewed (first and last bytes) so the concatenation is legible.</p>
   `;
 }
 
 /**
- * LOW-priority MTU visual: draw the 1216-byte hybrid key share against a typical
- * ~1500-byte Ethernet MTU, next to the tiny 32-byte classical share, so "the
- * cost is bytes" becomes spatial intuition. Widths are computed from the real
- * byte counts, capped at the MTU line.
+ * Compare modeled TLS record lengths against an illustrative TCP payload budget.
+ * The example uses a 1500-byte IPv4 MTU and 20-byte IP and TCP headers.
  */
 function buildMtuVisual(result: HandshakeResult): string {
-  const MTU = 1500;
+  const tcpPayloadBudget = 1500 - 20 - 20;
   const hybridBytes = result.clientHello.rawBytes.length;
   const classicalBytes = state.classical.clientHelloBytes;
-  const pct = (n: number): number => Math.min(100, (n / MTU) * 100);
+  const pct = (n: number): number => Math.min(100, (n / tcpPayloadBudget) * 100);
   return `
     <div class="mtu">
       <div class="mtu-track" aria-hidden="true">
@@ -367,13 +363,19 @@ function buildMtuVisual(result: HandshakeResult): string {
         <div class="mtu-fill hybrid" style="width:${pct(hybridBytes).toFixed(1)}%"></div>
         <span class="mtu-bar-label">Hybrid ClientHello · ${hybridBytes} B</span>
       </div>
-      <div class="mtu-boundary" aria-hidden="true"><span>~1500 B typical MTU</span></div>
+      <div class="mtu-boundary" aria-hidden="true"><span>1460 B example TCP payload budget</span></div>
     </div>
-    <p class="metric-note">The classical hello is a sliver; the hybrid hello fills most of one <span class="nowrap">~1500-byte</span> packet. Extra bytes can cross packet boundaries and expose <strong>fragmentation</strong> or middlebox problems. Their impact relative to computation depends on MTU, RTT, loss, endpoint hardware and the complete handshake.</p>
+    <p class="metric-note">This chart compares modeled TLS record bytes with an example 1460-byte TCP payload budget (1500-byte IPv4 MTU minus two 20-byte headers, without options). A larger TLS record may span TCP segments. IP fragmentation is a separate event. Actual payload capacity depends on the path MTU, TCP MSS and headers.</p>
   `;
 }
 
 function render(): void {
+  const active = document.activeElement;
+  const focusedControl = active instanceof HTMLElement
+    && active.matches('#stepBtn, #autoBtn, #resetBtn, #wireToggle, [data-inspector]')
+    && appRoot.contains(active)
+    ? (active.id ? `#${CSS.escape(active.id)}` : `[data-inspector="${CSS.escape(active.dataset.inspector!)}"]`)
+    : null;
   const r = state.result;
   const { classicalMs, hybridMs } = state.compute;
   // Signed percentage with a correct +/- prefix. Compute can occasionally
@@ -399,7 +401,7 @@ function render(): void {
         </div>
         <aside class="cl-hero-why" aria-label="Why it matters">
           <span class="cl-hero-why-label">WHY IT MATTERS</span>
-          <p class="cl-hero-why-text">A harvest-now-decrypt-later attacker records today's TLS traffic to break it once a quantum computer exists. Hybrid key exchange keeps the session secret as long as either primitive holds, so the classical fallback covers any ML-KEM flaw and vice versa.</p>
+          <p class="cl-hero-why-text">Recorded traffic may outlive the security of classical key exchange. Hybrid key exchange combines both secrets in one negotiated group. Its confidentiality goal depends on at least one secure component and correct combination and TLS integration.</p>
         </aside>
       </header>
 
@@ -414,8 +416,8 @@ function render(): void {
 
       <section class="exhibit intro" aria-label="Why hybrid post-quantum key exchange exists">
         <h3>Why does this exist?</h3>
-        <p>Today's TLS uses <strong>X25519</strong>, a form of ${term('ECDH', 'elliptic-curve Diffie-Hellman: two sides derive a shared secret from public keys, secure because recovering the private key is computationally hard')}. A future quantum computer running <strong>${term("Shor's algorithm", "a quantum algorithm that factors integers and solves discrete logs efficiently — it breaks RSA and all elliptic-curve Diffie-Hellman, including X25519")}</strong> would break X25519 (and RSA, and every classical key exchange) outright. <strong>ML-KEM-768</strong> is a ${term('KEM', 'key encapsulation mechanism: instead of a shared computation, one side encapsulates a random secret to the other side’s public key. The PQ analog of encrypt-to-a-public-key.')} built on lattice problems that are <em>believed</em> to resist quantum attack.</p>
-        <p><strong>Hybrid</strong> runs both and combines their secrets, so an attacker must break <em>both</em> to win — safe against a classical adversary today (X25519) <em>and</em> against a future quantum one (ML-KEM), with each covering any surprise weakness in the other. The threat table in Exhibit 2 reads that property straight off the rows.</p>
+        <p>Today's TLS uses <strong>X25519</strong>, a form of ${term('ECDH', 'elliptic-curve Diffie-Hellman: two sides derive a shared secret from public keys, secure because recovering the private key is computationally hard')}. A future quantum computer running <strong>${term("Shor's algorithm", "a quantum algorithm that factors integers and solves discrete logs efficiently — it breaks RSA and all elliptic-curve Diffie-Hellman, including X25519")}</strong> would break X25519 (and RSA-based key exchange). <strong>ML-KEM-768</strong> is a ${term('KEM', 'key encapsulation mechanism: instead of a shared computation, one side encapsulates a random secret to the other side’s public key. The PQ analog of encrypt-to-a-public-key.')} built on lattice problems that are <em>believed</em> to resist quantum attack.</p>
+        <p><strong>Hybrid</strong> runs both in the same exchange. The confidentiality claim assumes independent component key shares, correct validation and a secure combiner and TLS integration. Peer authentication and Finished verification are outside this exercise.</p>
         <!-- role="group" is what makes this label legal: an aria-label on a
              role-less <div> is PROHIBITED by ARIA and silently discarded. -->
         <div class="glossary" role="group" aria-label="Key terms — hover or focus for definitions">
@@ -482,19 +484,19 @@ function render(): void {
           <div class="metric"><span>Total hello bytes</span><strong>${bytesOverhead}</strong><em>${r.totalBytes} vs ${state.classical.totalBytes} classical</em></div>
           <div class="metric"><span>Key-exchange compute</span><strong>${computeOverhead}</strong><em>${timing(hybridMs)} hybrid vs ${timing(classicalMs)} classical</em></div>
         </div>
-        <p class="metric-note">Compute is timed live in your browser (min of ${state.compute.samples} samples). The extra ${r.totalBytes - state.classical.totalBytes} modeled bytes are a separate wire cost. These local minimum timings do not measure end-to-end TLS latency or establish which cost dominates. Compare authentication mode, implementation/version, workload, endpoint hardware, RTT, loss, MTU and median/tail latency. <a href="https://eprint.iacr.org/2021/1019">KEMTLS measurement scope</a>.</p>
+        <p class="metric-note">Compute is timed live in your browser (min of ${state.compute.samples} samples). The extra ${r.totalBytes - state.classical.totalBytes} modeled bytes are a separate wire cost. These local minimum timings do not measure end-to-end TLS latency or establish which cost dominates. Compare authentication mode, implementation/version, workload, endpoint hardware, MTU, RTT, loss and median/tail latency. <a href="https://eprint.iacr.org/2021/1019">KEMTLS measurement scope</a>.</p>
         ${buildMtuVisual(r)}
       </section>
 
       <section class="exhibit">
         <h3>Exhibit 5: Wire Format Inspector</h3>
-        <p>The hex dump below is the real serialized ClientHello from this run — offsets and lengths are computed from the actual bytes.</p>
+        <p>This is a serialized teaching ClientHello fixture. Offsets come from its bytes. It omits signature_algorithms for certificate authentication and pre_shared_key for a PSK exchange, so it is incomplete as a TLS ClientHello.</p>
         ${state.showWireBytes ? createWireBytesBlock(r) : '<p>Enable "Show wire bytes" to inspect the 0x11EC key share framing.</p>'}
       </section>
 
       <section class="exhibit">
         <h3>Exhibit 6: Deployment Reality</h3>
-        <p class="banner">As of mid-September 2025, about 43% of human-generated HTTPS traffic to Cloudflare already uses hybrid post-quantum key exchange.</p>
+        <p class="banner">In mid-September 2025, <a href="https://blog.cloudflare.com/automatically-secure/">Cloudflare reported</a> hybrid post-quantum key agreement on about 43% of human-generated connections to Cloudflare.</p>
         <div class="grid2">
           <div>
             <h4>Browsers</h4>
@@ -517,6 +519,8 @@ function render(): void {
   <div class="site-footer-verse">&ldquo;So whether you eat or drink or whatever you do, do it all for the glory of God.&rdquo; &mdash; 1 Corinthians 10:31</div>
 </footer>
   `;
+
+  if (focusedControl) appRoot.querySelector<HTMLElement>(focusedControl)?.focus({ preventScroll: true });
 
   const stepBtn = document.querySelector<HTMLButtonElement>('#stepBtn');
   const autoBtn = document.querySelector<HTMLButtonElement>('#autoBtn');

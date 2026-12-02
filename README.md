@@ -20,20 +20,20 @@ in name order will not interoperate.
 
 The hybrid shared secret is fed into the standard TLS 1.3 key schedule (RFC 9846 Section 7.1) via `HKDF-Extract` and `HKDF-Expand-Label` exactly as TLS expects for `(EC)DHE` input.
 
-A **"Why does this exist?"** intro and a hoverable glossary front the page: a future quantum computer running Shor's algorithm breaks X25519 (and all ECDH/RSA); ML-KEM-768 is believed to resist it; hybrid runs both so an attacker must break **both**. Load-bearing jargon (key share, encapsulate/decapsulate, ephemeral, named group, HKDF-Extract, traffic secret, codepoint) is inline-defined on first use.
+A **"Why does this exist?"** intro and a hoverable glossary front the page: a sufficiently capable quantum computer running Shor’s algorithm could break X25519. ML-KEM-768 is designed to resist quantum attacks. The hybrid confidentiality goal assumes one component remains secure, independent key shares, correct validation, and a secure combiner and TLS integration. Load-bearing jargon (key share, encapsulate/decapsulate, ephemeral, named group, HKDF-Extract, traffic secret, codepoint) is inline-defined on first use.
 
 ## Exhibits
 
 1. **Hybrid Key Exchange, Live** — step through the three stages (generate ephemeral keypairs → send the ClientHello, which jumps the wire inspector to the `0x11EC` named group → both sides independently derive the *same* 64-byte secret, shown side by side with a match check).
 2. **Why Hybrid?** — the threat-scenario survival table: each adversary/failure mode against a plain Secure/Broken outcome, so "safe if either primitive holds" reads straight off the rows.
 3. **Building the Hybrid Secret** — animates the 32-byte ML-KEM secret (purple) and 32-byte X25519 secret (blue) concatenating, in the RFC 10024 order, into the 64-byte hybrid value, which flows as one input into `HKDF-Extract` and out to the handshake and traffic secrets. Every hex preview is the real value derived this run — showing that the standard TLS 1.3 key schedule needs no redesign even though hybrid negotiation and wire encoding use a new named group.
-4. **Size and Compute Impact** — measured key-share sizes and live compute timing, with an MTU visual drawing the full serialized hybrid `ClientHello` (about 1.3 KB, of which the hybrid key share is 1216 bytes) against a ~1500-byte packet boundary next to the tiny classical one.
-5. **Wire Format Inspector** — a hex dump of the real serialized `ClientHello`, every offset and length computed from the actual bytes, with colour-coded named-group / X25519 / ML-KEM highlights.
+4. **Size and Compute Impact** — measured key-share sizes and live compute timing, with a chart comparing the teaching TLS records against a 1460-byte example TCP payload budget for a 1500-byte IPv4 MTU and fixed headers without options.
+5. **Wire Format Inspector** — a hex dump of the serialized teaching `ClientHello` fixture, with offsets computed from the displayed bytes. It omits certificate authentication’s `signature_algorithms` extension and PSK mode’s `pre_shared_key` extension (RFC 9846 §9.2).
 6. **Deployment Reality** — current browser and CDN adoption, and the IETF codepoint story.
 
-Everything shown is real, not mocked:
+The demo performs actual key-exchange computations on local teaching fixtures:
 
-- The **wire-format inspector** dumps the actual serialized `ClientHello`; every byte offset and length (including the `0x11EC` group position) is computed from the real message, not hardcoded.
+- The **wire-format inspector** computes every byte offset and length from the teaching fixture, including the `0x11EC` group position.
 - The **classical X25519 comparison** is serialized through the exact same encoder, so the size difference is genuinely measured rather than asserted.
 - The **compute cost** is timed live in your browser with `performance.now()` over real keygen / encapsulation / decapsulation — reported as the minimum across samples. (The hybrid key shares add ~1.2 KB to the `ClientHello` and ~2.3 KB across both hellos. Neither this browser timer nor those byte counts tells us which cost dominates a real connection — that depends on MTU, RTT, loss, endpoint hardware and the complete handshake, and the UI says so.)
 - All randomness comes from `crypto.getRandomValues` — a CI gate fails the build if `Math.random` ever appears in `src/`.
@@ -53,20 +53,20 @@ Use this demo when you want to:
 
 **[systemslibrarian.github.io/crypto-lab-pq-tls-handshake](https://systemslibrarian.github.io/crypto-lab-pq-tls-handshake/)**
 
-The demo runs both client and server sides of the X25519MLKEM768 key exchange used by TLS 1.3 in the browser. A wire-format inspector dumps the real serialized `ClientHello` with every byte offset and length (including the `0x11EC` group position), a classical X25519 comparison serialized through the same encoder shows the measured size difference, and live `performance.now()` timing reports real keygen / encapsulation / decapsulation cost. The hybrid shared secret feeds the standard RFC 9846 key schedule unchanged, illustrating why the key schedule needs no redesign; the demo does not claim to implement certificate authentication, Finished messages, or a production TLS connection.
+The demo runs both client and server sides of the X25519MLKEM768 key exchange used by TLS 1.3 in the browser. A wire-format inspector dumps a serialized teaching `ClientHello` fixture with every byte offset and length (including the `0x11EC` group position), a classical X25519 comparison serialized through the same encoder shows the measured size difference, and live `performance.now()` timing reports real keygen / encapsulation / decapsulation cost. The hybrid shared secret feeds the standard RFC 9846 key schedule unchanged, illustrating why the key schedule needs no redesign; the demo does not claim to implement certificate authentication, Finished messages, or a production TLS connection.
 
 ## What Can Go Wrong
 
-- **ClientHello fragmentation**: 1216-byte key-share payloads can push handshake messages near MTU boundaries and trigger fragmentation-sensitive middleboxes.
+- **Packetization**: a larger TLS record can span TCP segments. Actual payload size depends on path MTU, MSS and headers. IP fragmentation is distinct from TCP segmentation.
 - **Implementation side-channels**: educational code in JavaScript/TypeScript is not constant-time and is not suitable for protecting long-term secrets.
 - **Downgrade and interoperability pitfalls**: mismatched group support, extension handling, or middlebox tampering can force non-hybrid paths.
-- **Future cryptanalytic surprises**: hybrid protects if at least one primitive survives, but assumptions still need continuous review and patching.
+- **Future cryptanalytic surprises**: hybrid shared-secret confidentiality relies on at least one secure component and the combiner, implementation and integration assumptions.
 - **Slow-link latency amplification**: larger hello messages can increase handshake latency more noticeably on constrained or high-loss networks.
 
 ## Real-World Usage
 
 - `X25519MLKEM768` (`0x11EC`) is specified in the final Standards Track [RFC 10024](https://www.rfc-editor.org/rfc/rfc10024.html) (August 2026), superseding the earlier `draft-ietf-tls-ecdhe-mlkem` text. It replaces early deployment identifiers such as `X25519Kyber768Draft00` (`0x6399`, deprecated).
-- As of mid-September 2025, Cloudflare reported approximately 43% of human-generated HTTPS connections using hybrid post-quantum key exchange.
+- As of mid-September 2025, [Cloudflare reported](https://blog.cloudflare.com/automatically-secure/) hybrid post-quantum key agreement for approximately 43% of human-generated connections to Cloudflare.
 - Chrome enabled hybrid by default in M124, and support also exists in Firefox, Edge, Brave, and Opera.
 - This makes hybrid PQ TLS one of the most broadly deployed post-quantum cryptographic mechanisms in active internet use.
 
