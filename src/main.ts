@@ -509,6 +509,11 @@ function render(): void {
         </div>
       </section>
 
+      <section class="exhibit" aria-labelledby="further-reading">
+        <h3 id="further-reading">Further reading</h3>
+        <p><a href="https://github.com/systemslibrarian/crypto-lab/blob/main/docs/curve-status-2026-12.md" target="_blank" rel="noopener">Curve status · Dec 2026</a> — shared dated notice and source links.</p>
+      </section>
+
       <section class="exhibit footnote">
         <p>Transcript hash (SHA-256 over the ClientHello and ServerHello handshake messages; record headers excluded): <code>${preview(r.transcriptHash, 12, 12)}</code></p>
       </section>

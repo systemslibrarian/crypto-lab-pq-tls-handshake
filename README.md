@@ -70,6 +70,10 @@ The demo runs both client and server sides of the X25519MLKEM768 key exchange us
 - Chrome enabled hybrid by default in M124, and support also exists in Firefox, Edge, Brave, and Opera.
 - This makes hybrid PQ TLS one of the most broadly deployed post-quantum cryptographic mechanisms in active internet use.
 
+## Further reading
+
+- [Curve status · Dec 2026](https://github.com/systemslibrarian/crypto-lab/blob/main/docs/curve-status-2026-12.md) — shared dated notice and source links.
+
 ## How to Run Locally
 
 ```bash
