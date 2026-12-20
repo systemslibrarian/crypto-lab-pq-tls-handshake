@@ -20,7 +20,7 @@ in name order will not interoperate.
 
 The hybrid shared secret is fed into the standard TLS 1.3 key schedule (RFC 9846 Section 7.1) via `HKDF-Extract` and `HKDF-Expand-Label` exactly as TLS expects for `(EC)DHE` input.
 
-A **"Why does this exist?"** intro and a hoverable glossary front the page: a sufficiently capable quantum computer running Shor’s algorithm could break X25519. ML-KEM-768 is designed to resist quantum attacks. The hybrid confidentiality goal assumes one component remains secure, independent key shares, correct validation, and a secure combiner and TLS integration. Load-bearing jargon (key share, encapsulate/decapsulate, ephemeral, named group, HKDF-Extract, traffic secret, codepoint) is inline-defined on first use.
+A **"Why does this exist?"** intro and a hoverable glossary front the page: a sufficiently capable quantum computer running Shor’s algorithm could break X25519. Fault tolerance controls errors. Q-Day for this exchange would also require enough capacity and speed to compromise real keys in practice. ML-KEM-768 is designed to resist quantum attacks. The hybrid confidentiality goal assumes one component remains secure, independent key shares, correct validation, and a secure combiner and TLS integration. Load-bearing jargon (key share, encapsulate/decapsulate, ephemeral, named group, HKDF-Extract, traffic secret, codepoint) is inline-defined on first use.
 
 ## Exhibits
 
