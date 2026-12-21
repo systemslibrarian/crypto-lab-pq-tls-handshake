@@ -72,6 +72,17 @@ The demo runs both client and server sides of the X25519MLKEM768 key exchange us
 
 ## Further reading
 
+The visible reading section is outside `<main>`, after the exhibits and before the
+footer. DOI metadata, editions and Master Catalog identities were checked on
+**21 December 2026 UTC**. This bibliography update is separate from a scientific reading
+or full Accuracy pass; [the verification record](docs/doi-verification.json) records its scope.
+
+- **Hybrid group:** K. Kwiatkowski, P. Kampanakis, B. E. Westerbaan and D. Stebila. *Post-Quantum Traditional (PQ/T) Hybrid Key Agreement Mechanisms for TLS 1.3*. RFC 10024, RFC Editor, 2026. [doi:10.17487/RFC10024](https://doi.org/10.17487/RFC10024). Catalog CL18895.
+- **ML-KEM component:** National Institute of Standards and Technology (US). *Module-Lattice-Based Key-Encapsulation Mechanism Standard*. FIPS 203, 2024. [doi:10.6028/NIST.FIPS.203](https://doi.org/10.6028/NIST.FIPS.203). Catalog CL11489.
+- **X25519 component:** A. Langley, M. Hamburg and S. Turner. *Elliptic Curves for Security*. RFC 7748, RFC Editor, 2016. [doi:10.17487/RFC7748](https://doi.org/10.17487/RFC7748). Catalog CL18696.
+- **Handshake and TLS key schedule:** E. Rescorla. *The Transport Layer Security (TLS) Protocol Version 1.3*. RFC 9846, RFC Editor, 2026. [doi:10.17487/RFC9846](https://doi.org/10.17487/RFC9846). Catalog CL31224. This simulation does not implement the complete protocol.
+- **Extract and expand:** H. Krawczyk and P. Eronen. *HMAC-based Extract-and-Expand Key Derivation Function (HKDF)*. RFC 5869, RFC Editor, 2010. [doi:10.17487/RFC5869](https://doi.org/10.17487/RFC5869). Catalog CL18604.
+
 - [Curve status · Dec 2026](https://github.com/systemslibrarian/crypto-lab/blob/main/docs/curve-status-2026-12.md) — shared dated notice and source links.
 
 ## How to Run Locally

@@ -163,7 +163,8 @@ body {
 }
 
 .cl-hero,
-.exhibit {
+.exhibit,
+.reading-section {
   overflow-wrap: anywhere;
 }
 
@@ -242,12 +243,16 @@ h4 {
   align-items: center;
 }
 
-.exhibit {
+.exhibit,
+.reading-section {
   border: 1px solid var(--line);
   border-radius: 16px;
   padding: 1rem;
   background: rgba(10, 17, 28, 0.84);
 }
+
+#further-reading { margin-top: 1rem; }
+#further-reading li + li { margin-top: 0.75rem; }
 
 .two-col {
   display: grid;
@@ -848,7 +853,8 @@ caption {
     margin-top: 0.5rem;
   }
 
-  .exhibit {
+  .exhibit,
+  .reading-section {
     padding: 0.8rem;
   }
 
