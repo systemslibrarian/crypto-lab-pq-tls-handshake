@@ -72,18 +72,36 @@ The demo runs both client and server sides of the X25519MLKEM768 key exchange us
 
 ## Further reading
 
-The visible reading section is outside `<main>`, after the exhibits and before the
-footer. DOI metadata, editions and Master Catalog identities were checked on
-**21 December 2026 UTC**. This bibliography update is separate from a scientific reading
-or full Accuracy pass; [the verification record](docs/doi-verification.json) records its scope.
+The page and this list share `src/reading.json`. Run `npm run reading:write` after editing it; the build runs `npm run reading:check`. [The verification record](docs/doi-verification.json) records the bibliographic checks of each DOI.
 
-- **Hybrid group:** K. Kwiatkowski, P. Kampanakis, B. E. Westerbaan and D. Stebila. *Post-Quantum Traditional (PQ/T) Hybrid Key Agreement Mechanisms for TLS 1.3*. RFC 10024, RFC Editor, 2026. [doi:10.17487/RFC10024](https://doi.org/10.17487/RFC10024). Catalog CL18895.
-- **ML-KEM component:** National Institute of Standards and Technology (US). *Module-Lattice-Based Key-Encapsulation Mechanism Standard*. FIPS 203, 2024. [doi:10.6028/NIST.FIPS.203](https://doi.org/10.6028/NIST.FIPS.203). Catalog CL11489.
-- **X25519 component:** A. Langley, M. Hamburg and S. Turner. *Elliptic Curves for Security*. RFC 7748, RFC Editor, 2016. [doi:10.17487/RFC7748](https://doi.org/10.17487/RFC7748). Catalog CL18696.
-- **Handshake and TLS key schedule:** E. Rescorla. *The Transport Layer Security (TLS) Protocol Version 1.3*. RFC 9846, RFC Editor, 2026. [doi:10.17487/RFC9846](https://doi.org/10.17487/RFC9846). Catalog CL31224. This simulation does not implement the complete protocol.
-- **Extract and expand:** H. Krawczyk and P. Eronen. *HMAC-based Extract-and-Expand Key Derivation Function (HKDF)*. RFC 5869, RFC Editor, 2010. [doi:10.17487/RFC5869](https://doi.org/10.17487/RFC5869). Catalog CL18604.
+<!-- BEGIN GENERATED FURTHER READING -->
 
-- [Curve status · Dec 2026](https://github.com/systemslibrarian/crypto-lab/blob/main/docs/curve-status-2026-12.md) — shared dated notice and source links.
+The research papers and specifications behind this lab: where each construction comes from, the attacks and analyses that test it, and the standards it follows. Each note says what that source adds to this lab.
+
+- **Hybrid key shares and combined secret.** K. Kwiatkowski, P. Kampanakis, B. E. Westerbaan and D. Stebila. Post-Quantum Traditional (PQ/T) Hybrid Key Agreement Mechanisms for TLS 1.3. RFC 10024, RFC Editor, 2026. [doi:10.17487/RFC10024](https://doi.org/10.17487/RFC10024). Defines the X25519MLKEM768 group used by this simulation.
+- **Quantum attack on discrete logarithms.** P. W. Shor. Polynomial-Time Algorithms for Prime Factorization and Discrete Logarithms on a Quantum Computer. SIAM Journal on Computing 26(5), 1997, pp. 1484–1509. [doi:10.1137/S0097539795293172](https://doi.org/10.1137/S0097539795293172). Gives polynomial-time algorithms for factoring and for discrete logarithms on a hypothetical quantum computer; “Why does this exist?” names this algorithm as the threat to X25519, and it is the attack behind the harvest-now-decrypt-later row of Exhibit 2.
+- **Original KEM combiner paper.** F. Giacon, F. Heuer and B. Poettering. KEM Combiners. Public-Key Cryptography – PKC 2018, Springer, 2018, pp. 190–218. [doi:10.1007/978-3-319-76578-5_7](https://doi.org/10.1007/978-3-319-76578-5_7). Asks how to join several KEMs into one that stays secure while at least one of them does, and shows that a parallel combiner whose core function is a split-key pseudorandom function keeps IND-CCA security if one ingredient KEM has it: the formal version of the “correct combination” that the table of Exhibit 2 assumes for its either-component rows.
+- **Classical break of a post-quantum key exchange.** W. Castryck and T. Decru. An Efficient Key Recovery Attack on SIDH. Advances in Cryptology – EUROCRYPT 2023, Springer, 2023, pp. 423–447. [doi:10.1007/978-3-031-30589-4_15](https://doi.org/10.1007/978-3-031-30589-4_15). Recovers SIDH secret keys on a classical computer, the attack that took this isogeny-based post-quantum key exchange out of NIST’s standardization process: not an attack on ML-KEM, but the real precedent for the “Unexpected ML-KEM break” row of Exhibit 2, where the X25519 half still holds.
+- **ML-KEM component.** National Institute of Standards and Technology (US). Module-Lattice-Based Key-Encapsulation Mechanism Standard. FIPS 203, 2024. [doi:10.6028/NIST.FIPS.203](https://doi.org/10.6028/NIST.FIPS.203). Defines the ML-KEM primitive used in the hybrid exchange.
+- **X25519 component.** A. Langley, M. Hamburg and S. Turner. Elliptic Curves for Security. RFC 7748, RFC Editor, 2016. [doi:10.17487/RFC7748](https://doi.org/10.17487/RFC7748). Defines the traditional key-exchange component.
+- **Handshake and TLS key schedule.** E. Rescorla. The Transport Layer Security (TLS) Protocol Version 1.3. RFC 9846, RFC Editor, 2026. [doi:10.17487/RFC9846](https://doi.org/10.17487/RFC9846). Specifies the protocol containing the messages and key schedule illustrated here; this lab remains a teaching simulation.
+- **Extract and expand.** H. Krawczyk and P. Eronen. HMAC-based Extract-and-Expand Key Derivation Function (HKDF). RFC 5869, RFC Editor, 2010. [doi:10.17487/RFC5869](https://doi.org/10.17487/RFC5869). Defines the HKDF building block used in the schedule.
+- **Curve status · Dec 2026.** Crypto Lab. Curve status · Dec 2026. [Dated notice and sources](https://github.com/systemslibrarian/crypto-lab/blob/main/docs/curve-status-2026-12.md). Shared dated notice and source links.
+
+<!-- END GENERATED FURTHER READING -->
+
+## Related demos
+
+<!-- BEGIN GENERATED RELATED DEMOS -->
+
+- [Hybrid Wire](https://systemslibrarian.github.io/crypto-lab-hybrid-wire/)
+- [TLS Handshake](https://systemslibrarian.github.io/crypto-lab-tls-handshake/)
+- [Hybrid Guide](https://systemslibrarian.github.io/crypto-lab-hybrid-guide/)
+- [Kyber Vault](https://systemslibrarian.github.io/crypto-lab-kyber-vault/)
+- [Key Exchange](https://systemslibrarian.github.io/crypto-lab-key-exchange/)
+- [PQ Rotation](https://systemslibrarian.github.io/crypto-lab-pq-rotation/)
+
+<!-- END GENERATED RELATED DEMOS -->
 
 ## How to Run Locally
 
@@ -93,13 +111,6 @@ cd crypto-lab-pq-tls-handshake
 npm install
 npm run dev
 ```
-
-## Related Demos
-- [crypto-lab-hybrid-wire](https://systemslibrarian.github.io/crypto-lab-hybrid-wire/) — X25519 + ML-KEM-768 with HKDF and AES-256-GCM, the same hybrid handshake outside TLS framing.
-- [crypto-lab-hybrid-guide](https://systemslibrarian.github.io/crypto-lab-hybrid-guide/) — KEM combiners (X-Wing) and how classical and PQ shared secrets are safely mixed.
-- [crypto-lab-kyber-vault](https://systemslibrarian.github.io/crypto-lab-kyber-vault/) — ML-KEM (FIPS 203) on its own, the PQ half of this handshake.
-- [crypto-lab-key-exchange](https://systemslibrarian.github.io/crypto-lab-key-exchange/) — Diffie-Hellman, ECDH, X25519, and ML-KEM key exchange fundamentals.
-- [crypto-lab-pq-rotation](https://systemslibrarian.github.io/crypto-lab-pq-rotation/) — the operational migration plan that rolls hybrid TLS into production.
 
 ## Verification
 

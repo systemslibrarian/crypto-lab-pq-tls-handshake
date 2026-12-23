@@ -1,0 +1,8 @@
+[
+  {"id": "hybrid-wire", "title": "Hybrid Wire"},
+  {"id": "tls-handshake", "title": "TLS Handshake"},
+  {"id": "hybrid-guide", "title": "Hybrid Guide"},
+  {"id": "kyber-vault", "title": "Kyber Vault"},
+  {"id": "key-exchange", "title": "Key Exchange"},
+  {"id": "pq-rotation", "title": "PQ Rotation"}
+]

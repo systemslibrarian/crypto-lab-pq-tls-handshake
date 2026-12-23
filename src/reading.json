@@ -1,0 +1,77 @@
+[
+  {
+    "label": "Hybrid key shares and combined secret",
+    "citation": "K. Kwiatkowski, P. Kampanakis, B. E. Westerbaan and D. Stebila. Post-Quantum Traditional (PQ/T) Hybrid Key Agreement Mechanisms for TLS 1.3. RFC 10024, RFC Editor, 2026.",
+    "doi": "10.17487/RFC10024",
+    "catalogId": "CL18895",
+    "checkedUtc": "2026-12-21",
+    "note": "Defines the X25519MLKEM768 group used by this simulation."
+  },
+  {
+    "label": "Quantum attack on discrete logarithms",
+    "citation": "P. W. Shor. Polynomial-Time Algorithms for Prime Factorization and Discrete Logarithms on a Quantum Computer. SIAM Journal on Computing 26(5), 1997, pp. 1484–1509.",
+    "doi": "10.1137/S0097539795293172",
+    "catalogId": "ARX-quant-ph-9508027v2",
+    "checkedUtc": "2026-12-23",
+    "note": "Gives polynomial-time algorithms for factoring and for discrete logarithms on a hypothetical quantum computer; “Why does this exist?” names this algorithm as the threat to X25519, and it is the attack behind the harvest-now-decrypt-later row of Exhibit 2."
+  },
+  {
+    "label": "Original KEM combiner paper",
+    "citation": "F. Giacon, F. Heuer and B. Poettering. KEM Combiners. Public-Key Cryptography – PKC 2018, Springer, 2018, pp. 190–218.",
+    "doi": "10.1007/978-3-319-76578-5_7",
+    "catalogId": "EP2018-0024",
+    "checkedUtc": "2026-12-23",
+    "note": "Asks how to join several KEMs into one that stays secure while at least one of them does, and shows that a parallel combiner whose core function is a split-key pseudorandom function keeps IND-CCA security if one ingredient KEM has it: the formal version of the “correct combination” that the table of Exhibit 2 assumes for its either-component rows."
+  },
+  {
+    "label": "Classical break of a post-quantum key exchange",
+    "citation": "W. Castryck and T. Decru. An Efficient Key Recovery Attack on SIDH. Advances in Cryptology – EUROCRYPT 2023, Springer, 2023, pp. 423–447.",
+    "doi": "10.1007/978-3-031-30589-4_15",
+    "catalogId": "CL235",
+    "checkedUtc": "2026-12-23",
+    "note": "Recovers SIDH secret keys on a classical computer, the attack that took this isogeny-based post-quantum key exchange out of NIST’s standardization process: not an attack on ML-KEM, but the real precedent for the “Unexpected ML-KEM break” row of Exhibit 2, where the X25519 half still holds."
+  },
+  {
+    "label": "ML-KEM component",
+    "citation": "National Institute of Standards and Technology (US). Module-Lattice-Based Key-Encapsulation Mechanism Standard. FIPS 203, 2024.",
+    "doi": "10.6028/NIST.FIPS.203",
+    "catalogId": "CL11489",
+    "checkedUtc": "2026-12-21",
+    "note": "Defines the ML-KEM primitive used in the hybrid exchange."
+  },
+  {
+    "label": "X25519 component",
+    "citation": "A. Langley, M. Hamburg and S. Turner. Elliptic Curves for Security. RFC 7748, RFC Editor, 2016.",
+    "doi": "10.17487/RFC7748",
+    "catalogId": "CL18696",
+    "checkedUtc": "2026-12-21",
+    "note": "Defines the traditional key-exchange component."
+  },
+  {
+    "label": "Handshake and TLS key schedule",
+    "citation": "E. Rescorla. The Transport Layer Security (TLS) Protocol Version 1.3. RFC 9846, RFC Editor, 2026.",
+    "doi": "10.17487/RFC9846",
+    "catalogId": "CL31224",
+    "checkedUtc": "2026-12-21",
+    "note": "Specifies the protocol containing the messages and key schedule illustrated here; this lab remains a teaching simulation."
+  },
+  {
+    "label": "Extract and expand",
+    "citation": "H. Krawczyk and P. Eronen. HMAC-based Extract-and-Expand Key Derivation Function (HKDF). RFC 5869, RFC Editor, 2010.",
+    "doi": "10.17487/RFC5869",
+    "catalogId": "CL18604",
+    "checkedUtc": "2026-12-21",
+    "note": "Defines the HKDF building block used in the schedule."
+  },
+  {
+    "label": "Curve status · Dec 2026",
+    "citation": "Crypto Lab. Curve status · Dec 2026.",
+    "doi": null,
+    "catalogId": null,
+    "checkedUtc": "2026-12-12",
+    "officialSource": "https://github.com/systemslibrarian/crypto-lab/blob/main/docs/curve-status-2026-12.md",
+    "linkLabel": "Dated notice and sources",
+    "noDoiReason": "A dated policy and advisory notice kept in the Crypto Lab repository; it has no DOI.",
+    "note": "Shared dated notice and source links."
+  }
+]

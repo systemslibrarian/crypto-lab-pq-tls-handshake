@@ -513,20 +513,7 @@ function render(): void {
         <p>Transcript hash (SHA-256 over the ClientHello and ServerHello handshake messages; record headers excluded): <code>${preview(r.transcriptHash, 12, 12)}</code></p>
       </section>
     </main>
-    <section class="reading-section" id="further-reading" aria-labelledby="further-reading-title">
-      <h2 id="further-reading-title">Further reading</h2>
-      <p>These standards define the hybrid group, its components and the key schedule shown in the exhibits.</p>
-      <ul role="list">
-        <li role="listitem" data-paper-id="CL18895"><strong>Hybrid key shares and combined secret.</strong> K. Kwiatkowski, P. Kampanakis, B. E. Westerbaan and D. Stebila. <cite>Post-Quantum Traditional (PQ/T) Hybrid Key Agreement Mechanisms for TLS 1.3</cite>. RFC 10024, RFC Editor, 2026. <a href="https://doi.org/10.17487/RFC10024">doi:10.17487/RFC10024</a>. Defines the X25519MLKEM768 group used by this simulation.</li>
-        <li role="listitem" data-paper-id="CL11489"><strong>ML-KEM component.</strong> National Institute of Standards and Technology (US). <cite>Module-Lattice-Based Key-Encapsulation Mechanism Standard</cite>. FIPS 203, 2024. <a href="https://doi.org/10.6028/NIST.FIPS.203">doi:10.6028/NIST.FIPS.203</a>. Defines the ML-KEM primitive used in the hybrid exchange.</li>
-        <li role="listitem" data-paper-id="CL18696"><strong>X25519 component.</strong> A. Langley, M. Hamburg and S. Turner. <cite>Elliptic Curves for Security</cite>. RFC 7748, RFC Editor, 2016. <a href="https://doi.org/10.17487/RFC7748">doi:10.17487/RFC7748</a>. Defines the traditional key-exchange component.</li>
-        <li role="listitem" data-paper-id="CL31224"><strong>Handshake and TLS key schedule.</strong> E. Rescorla. <cite>The Transport Layer Security (TLS) Protocol Version 1.3</cite>. RFC 9846, RFC Editor, 2026. <a href="https://doi.org/10.17487/RFC9846">doi:10.17487/RFC9846</a>. Specifies the protocol containing the messages and key schedule illustrated here; this lab remains a teaching simulation.</li>
-        <li role="listitem" data-paper-id="CL18604"><strong>Extract and expand.</strong> H. Krawczyk and P. Eronen. <cite>HMAC-based Extract-and-Expand Key Derivation Function (HKDF)</cite>. RFC 5869, RFC Editor, 2010. <a href="https://doi.org/10.17487/RFC5869">doi:10.17487/RFC5869</a>. Defines the HKDF building block used in the schedule.</li>
-      </ul>
-      <p><a href="https://github.com/systemslibrarian/crypto-lab/blob/main/docs/curve-status-2026-12.md" target="_blank" rel="noopener">Curve status · Dec 2026</a> — shared dated notice and source links.</p>
-    </section>
 <footer class="site-footer">
-  <div><strong>Related demos:</strong> <a href="https://systemslibrarian.github.io/crypto-lab-hybrid-wire/">hybrid-wire</a> &middot; <a href="https://systemslibrarian.github.io/crypto-lab-hybrid-guide/">hybrid-guide</a> &middot; <a href="https://systemslibrarian.github.io/crypto-lab-kyber-vault/">kyber-vault</a> &middot; <a href="https://systemslibrarian.github.io/crypto-lab-key-exchange/">key-exchange</a> &middot; <a href="https://systemslibrarian.github.io/crypto-lab-pq-rotation/">pq-rotation</a></div>
   <div class="site-footer-row"><a href="https://github.com/systemslibrarian/crypto-lab-pq-tls-handshake">Source on GitHub</a> &middot; <a href="https://crypto-lab.systemslibrarian.dev/">More crypto-lab demos</a></div>
   <div class="site-footer-verse">&ldquo;So whether you eat or drink or whatever you do, do it all for the glory of God.&rdquo; &mdash; 1 Corinthians 10:31</div>
 </footer>

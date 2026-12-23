@@ -83,6 +83,57 @@
       "crossrefPages": null,
       "officialSource": "https://www.rfc-editor.org/info/rfc5869",
       "crossrefSource": "https://api.crossref.org/works/10.17487/RFC5869"
+    },
+    {
+      "catalogId": "ARX-quant-ph-9508027v2",
+      "doi": "10.1137/S0097539795293172",
+      "title": "Polynomial-Time Algorithms for Prime Factorization and Discrete Logarithms on a Quantum Computer",
+      "authors": [
+        "Peter W. Shor"
+      ],
+      "year": 1997,
+      "venue": "SIAM Journal on Computing 26(5)",
+      "publisher": "Society for Industrial and Applied Mathematics",
+      "pages": "1484–1509",
+      "citation": "P. W. Shor. Polynomial-Time Algorithms for Prime Factorization and Discrete Logarithms on a Quantum Computer. SIAM Journal on Computing 26(5), 1997, pp. 1484–1509.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1137/S0097539795293172",
+      "note": "The Master Catalog row dates the paper 1996, the year of its arXiv preprint; OpenAlex gives the journal version 1997, which the citation uses. The note follows the OpenAlex abstract (efficient quantum algorithms for factoring and discrete logarithms)."
+    },
+    {
+      "catalogId": "EP2018-0024",
+      "doi": "10.1007/978-3-319-76578-5_7",
+      "title": "KEM Combiners",
+      "authors": [
+        "Federico Giacon",
+        "Felix Heuer",
+        "Bertram Poettering"
+      ],
+      "year": 2018,
+      "venue": "Public-Key Cryptography – PKC 2018",
+      "publisher": "Springer",
+      "pages": "190–218",
+      "citation": "F. Giacon, F. Heuer and B. Poettering. KEM Combiners. Public-Key Cryptography – PKC 2018, Springer, 2018, pp. 190–218.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/978-3-319-76578-5_7",
+      "note": "OpenAlex has no abstract for it; the note keeps to the OpenAlex abstract of Millerjord, Stebila and Steckel (10.62056/ah890lmol), which states this paper's result: parallel KEM combiners whose core function is a split-key PRF are IND-CCA secure if at least one ingredient KEM is."
+    },
+    {
+      "catalogId": "CL235",
+      "doi": "10.1007/978-3-031-30589-4_15",
+      "title": "An Efficient Key Recovery Attack on SIDH",
+      "authors": [
+        "Wouter Castryck",
+        "Thomas Decru"
+      ],
+      "year": 2023,
+      "venue": "Advances in Cryptology – EUROCRYPT 2023",
+      "publisher": "Springer",
+      "pages": "423–447",
+      "citation": "W. Castryck and T. Decru. An Efficient Key Recovery Attack on SIDH. Advances in Cryptology – EUROCRYPT 2023, Springer, 2023, pp. 423–447.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/978-3-031-30589-4_15",
+      "note": "The Master Catalog row is IACR ePrint 2022/975 (2022), with no DOI; this DOI is its published EUROCRYPT 2023 version, with the same title and authors. OpenAlex has no abstract for it; the note keeps to the catalog row (an attack that breaks SIKE by key recovery) and to the OpenAlex abstract of 10.1109/access.2026.3660893, which says that after the Castryck-Decru key recovery attack SIDH, then an alternate candidate in NIST's fourth round, was shown vulnerable to polynomial-time attacks on classical computers and removed from consideration."
     }
   ]
 }
