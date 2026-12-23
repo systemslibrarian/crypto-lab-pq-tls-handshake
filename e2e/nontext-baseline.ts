@@ -32,7 +32,8 @@ export const NONTEXT_BASELINE: Record<
   // and never an overwrite driven from one repo. So it is measured here,
   // ratcheted here, and reported upward.
   //
-  // Everything inside `#app` — all nine exhibits, the hero and the footer — is
-  // audited with no exemption, and comes back clean.
+  // Everything else — the hero and all nine exhibits inside `#app`, and the
+  // Further reading, Related demos and footer that follow it — is audited with
+  // no exemption, and comes back clean.
   'control-boundary|a.cl-btn': { ratio: 2.45, required: 3, unverified: false },
 };

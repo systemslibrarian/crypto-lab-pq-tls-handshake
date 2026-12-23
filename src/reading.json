@@ -21,7 +21,7 @@
     "doi": "10.1007/978-3-319-76578-5_7",
     "catalogId": "EP2018-0024",
     "checkedUtc": "2026-12-23",
-    "note": "Asks how to join several KEMs into one that stays secure while at least one of them does, and shows that a parallel combiner whose core function is a split-key pseudorandom function keeps IND-CCA security if one ingredient KEM has it: the formal version of the “correct combination” that the table of Exhibit 2 assumes for its either-component rows."
+    "note": "Asks how to join several KEMs into one that stays secure while at least one of them does, and shows that a parallel combiner whose core function is a split-key pseudorandom function keeps IND-CCA security if one ingredient KEM has it: a formal account of the kind of “correct combination” that the table of Exhibit 2 assumes for its either-component rows."
   },
   {
     "label": "Classical break of a post-quantum key exchange",
