@@ -369,6 +369,42 @@ function buildMtuVisual(result: HandshakeResult): string {
   `;
 }
 
+/** The exhibit strip: a numbered jump menu to the six exhibits, one row on a desktop. */
+const EXHIBITS: ReadonlyArray<{ id: string; title: string }> = [
+  { id: 'exhibit-1', title: 'Hybrid Key Exchange, Live' },
+  { id: 'exhibit-2', title: 'Why Hybrid?' },
+  { id: 'exhibit-3', title: 'Building the Hybrid Secret' },
+  { id: 'exhibit-4', title: 'Size and Compute Impact' },
+  { id: 'exhibit-5', title: 'Wire Format Inspector' },
+  { id: 'exhibit-6', title: 'Deployment Reality' },
+];
+
+function exhibitStrip(): string {
+  const items = EXHIBITS.map(
+    (exhibit, i) =>
+      `<li><a class="exhibit-strip-item" href="#${exhibit.id}"><span class="exhibit-strip-num" aria-hidden="true">${String(i + 1).padStart(2, '0')}</span> ${exhibit.title}</a></li>`,
+  ).join('\n          ');
+  return `<nav class="exhibit-strip" aria-label="Exhibits">
+        <ol role="list">
+          ${items}
+        </ol>
+      </nav>`;
+}
+
+/** Mark the exhibit whose top has passed just under the sticky top bar as the current strip item. */
+function markCurrentExhibit(): void {
+  const line = (document.querySelector('.cl-topbar')?.getBoundingClientRect().bottom ?? 0) + 96;
+  let current: string | null = null;
+  for (const exhibit of EXHIBITS) {
+    const section = document.getElementById(exhibit.id);
+    if (section && section.getBoundingClientRect().top <= line) current = exhibit.id;
+  }
+  document.querySelectorAll<HTMLAnchorElement>('.exhibit-strip-item').forEach((link) => {
+    if (current !== null && link.getAttribute('href') === `#${current}`) link.setAttribute('aria-current', 'true');
+    else link.removeAttribute('aria-current');
+  });
+}
+
 function render(): void {
   const active = document.activeElement;
   const focusedControl = active instanceof HTMLElement
@@ -404,6 +440,7 @@ function render(): void {
           <p class="cl-hero-why-text">Recorded traffic may outlive the security of classical key exchange. Hybrid key exchange combines both secrets in one negotiated group. Its confidentiality goal depends on at least one secure component and correct combination and TLS integration.</p>
         </aside>
       </header>
+      ${exhibitStrip()}
 
       <div class="hero-controls">
         <div class="controls">
@@ -429,7 +466,7 @@ function render(): void {
         </div>
       </section>
 
-      <section class="exhibit two-col">
+      <section class="exhibit two-col" id="exhibit-1">
         <article class="panel client">
           <h2>CLIENT</h2>
           <p>ClientHello key share: ${CLIENT_KEYSHARE_BYTES} bytes</p>
@@ -453,7 +490,7 @@ function render(): void {
         ${stepNarrative(r)}
       </section>
 
-      <section class="exhibit">
+      <section class="exhibit" id="exhibit-2">
         <h3>Exhibit 2: Why Hybrid?</h3>
         <p>Final shared secret = ML-KEM_secret || X25519_secret — the ML-KEM share comes first for
         <code>X25519MLKEM768</code>, and an implementation that concatenates in name order will not
@@ -471,12 +508,12 @@ function render(): void {
         </table>
       </section>
 
-      <section class="exhibit" aria-label="Building the hybrid secret">
+      <section class="exhibit" id="exhibit-3" aria-label="Building the hybrid secret">
         <h3>Exhibit 3: Building the Hybrid Secret</h3>
         ${buildHybridSecretExhibit(r)}
       </section>
 
-      <section class="exhibit">
+      <section class="exhibit" id="exhibit-4">
         <h3>Exhibit 4: Size and Compute Impact</h3>
         <div class="metrics">
           <div class="metric"><span>Client key share</span><strong>${CLIENT_KEYSHARE_BYTES} bytes</strong><em>${bytesMultiplier(CLIENT_KEYSHARE_BYTES)}</em></div>
@@ -488,13 +525,13 @@ function render(): void {
         ${buildMtuVisual(r)}
       </section>
 
-      <section class="exhibit">
+      <section class="exhibit" id="exhibit-5">
         <h3>Exhibit 5: Wire Format Inspector</h3>
         <p>This is a serialized teaching ClientHello fixture. Offsets come from its bytes. It omits signature_algorithms for certificate authentication and pre_shared_key for a PSK exchange, so it is incomplete as a TLS ClientHello.</p>
         ${state.showWireBytes ? createWireBytesBlock(r) : '<p>Enable "Show wire bytes" to inspect the 0x11EC key share framing.</p>'}
       </section>
 
-      <section class="exhibit">
+      <section class="exhibit" id="exhibit-6">
         <h3>Exhibit 6: Deployment Reality</h3>
         <p class="banner">In mid-September 2025, <a href="https://blog.cloudflare.com/automatically-secure/">Cloudflare reported</a> hybrid post-quantum key agreement on about 43% of human-generated connections to Cloudflare.</p>
         <div class="grid2">
@@ -513,13 +550,10 @@ function render(): void {
         <p>Transcript hash (SHA-256 over the ClientHello and ServerHello handshake messages; record headers excluded): <code>${preview(r.transcriptHash, 12, 12)}</code></p>
       </section>
     </main>
-<footer class="site-footer">
-  <div class="site-footer-row"><a href="https://github.com/systemslibrarian/crypto-lab-pq-tls-handshake">Source on GitHub</a> &middot; <a href="https://crypto-lab.systemslibrarian.dev/">More crypto-lab demos</a></div>
-  <div class="site-footer-verse">&ldquo;So whether you eat or drink or whatever you do, do it all for the glory of God.&rdquo; &mdash; 1 Corinthians 10:31</div>
-</footer>
   `;
 
   if (focusedControl) appRoot.querySelector<HTMLElement>(focusedControl)?.focus({ preventScroll: true });
+  markCurrentExhibit();
 
   const stepBtn = document.querySelector<HTMLButtonElement>('#stepBtn');
   const autoBtn = document.querySelector<HTMLButtonElement>('#autoBtn');
@@ -614,3 +648,20 @@ async function warmupCheck(): Promise<void> {
 
 await warmupCheck();
 render();
+
+let stripFrame = 0;
+window.addEventListener(
+  'scroll',
+  () => {
+    if (stripFrame) return;
+    stripFrame = window.requestAnimationFrame(() => {
+      stripFrame = 0;
+      markCurrentExhibit();
+    });
+  },
+  { passive: true },
+);
+// The exhibits are drawn after the page loads, so a link to #exhibit-N could not land on its exhibit by itself.
+if (EXHIBITS.some((exhibit) => `#${exhibit.id}` === window.location.hash)) {
+  document.getElementById(window.location.hash.slice(1))?.scrollIntoView();
+}
