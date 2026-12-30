@@ -533,11 +533,11 @@ function render(): void {
 
       <section class="exhibit" id="exhibit-6">
         <h3>Exhibit 6: Deployment Reality</h3>
-        <p class="banner">In mid-September 2025, <a href="https://blog.cloudflare.com/automatically-secure/">Cloudflare reported</a> hybrid post-quantum key agreement on about 43% of human-generated connections to Cloudflare.</p>
+        <p class="banner">In December 2026, <a href="https://blog.cloudflare.com/radar-2026-year-in-review/">Cloudflare reported</a> hybrid post-quantum key agreement on nearly 73% of human HTTPS connections to Cloudflare, up from about 60% at the start of the year.</p>
         <div class="grid2">
           <div>
             <h4>Browsers</h4>
-            <p>Chrome M124 default, Firefox, Edge, Brave, Opera support this handshake family.</p>
+            <p>X25519MLKEM768 is on by default in <a href="https://techcommunity.microsoft.com/blog/post-quantum-crypto-tech-blog/browsers-and-post-quantum-cryptography/4579454" target="_blank" rel="noopener">Chrome and Edge since version 131, in Brave and Opera versions built on Chromium 131, and in desktop Firefox since version 132</a>. Chrome 124 to 130 used an earlier hybrid with a Kyber draft (0x6399).</p>
           </div>
           <div>
             <h4>IETF and codepoint</h4>

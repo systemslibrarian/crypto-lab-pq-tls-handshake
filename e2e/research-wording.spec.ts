@@ -8,3 +8,11 @@ test('confidentiality and local timing are not whole-connection guarantees', asy
   await expect(page.locator('body')).not.toContainText('The connection survives');
   await expect(page.locator('body')).not.toContainText('dominant real-world post-quantum cost');
 });
+
+test('deployment notes separate the Kyber draft group from X25519MLKEM768 and date the traffic figure', async ({ page }) => {
+  await page.goto('.');
+  const deployment = page.locator('#exhibit-6');
+  await expect(deployment).toContainText('since version 131');
+  await expect(deployment).toContainText('Chrome 124 to 130 used an earlier hybrid with a Kyber draft (0x6399)');
+  await expect(deployment).toContainText('In December 2026');
+});

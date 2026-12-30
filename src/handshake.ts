@@ -412,9 +412,9 @@ export async function runClassicalHandshake(): Promise<{
  * sample runs a complete key agreement (both peers); we report the minimum
  * across samples, the standard way to filter scheduler noise from a microbench.
  *
- * This times CPU only. In the real world the dominant post-quantum cost is the
- * ~1.1 KB of extra bytes on the wire, not these sub-millisecond computations —
- * a point the UI makes explicitly so the number is not over-read.
+ * This times CPU only. The extra bytes on the wire (about 2.3 KB over both
+ * hellos) are a separate cost. Neither number shows which cost dominates a real
+ * connection, and the UI says so.
  */
 export function benchmarkKeyExchange(samples = 16): {
   classicalMs: number;

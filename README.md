@@ -66,8 +66,8 @@ The demo runs both client and server sides of the X25519MLKEM768 key exchange us
 ## Real-World Usage
 
 - `X25519MLKEM768` (`0x11EC`) is specified in the final Standards Track [RFC 10024](https://www.rfc-editor.org/rfc/rfc10024.html) (August 2026), superseding the earlier `draft-ietf-tls-ecdhe-mlkem` text. It replaces early deployment identifiers such as `X25519Kyber768Draft00` (`0x6399`, deprecated).
-- As of mid-September 2025, [Cloudflare reported](https://blog.cloudflare.com/automatically-secure/) hybrid post-quantum key agreement for approximately 43% of human-generated connections to Cloudflare.
-- Chrome enabled hybrid by default in M124, and support also exists in Firefox, Edge, Brave, and Opera.
+- In December 2026, [Cloudflare reported](https://blog.cloudflare.com/radar-2026-year-in-review/) hybrid post-quantum key agreement for nearly 73% of human HTTPS connections to Cloudflare, up from about 60% at the start of the year.
+- Desktop Chrome 124 turned on an earlier hybrid with a Kyber draft (`0x6399`). [Chrome moved to X25519MLKEM768 in version 131](https://security.googleblog.com/2024/09/a-new-path-for-kyber-on-web.html). Edge 131, Brave and Opera versions built on Chromium 131, and desktop Firefox 132 also [turn it on by default](https://techcommunity.microsoft.com/blog/post-quantum-crypto-tech-blog/browsers-and-post-quantum-cryptography/4579454).
 - This makes hybrid PQ TLS one of the most broadly deployed post-quantum cryptographic mechanisms in active internet use.
 
 ## Further reading
